@@ -5,67 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
 body{background:#0f0f0f;color:white;font-family:Arial;text-align:center;margin:0;padding:10px}
-h1{color:#a855f7;margin-bottom:0}
+h1{color:#a855f7}
 p{color:#aaa}
 #chat{width:95%;max-width:420px;margin:15px auto;background:#1a1a1a;border-radius:15px;padding:15px;height:420px;overflow-y:auto;text-align:left}
 .msg{margin:8px;padding:10px 12px;border-radius:12px;max-width:85%}
-.me{background:#6a00ff;margin-left:auto;text-align:right}
+.me{background:#6d00ff;margin-left:auto;text-align:right}
 .ai{background:#333}
 #box{width:95%;max-width:450px;margin:auto;display:flex;gap:5px}
 input{flex:1;padding:12px;border-radius:12px;border:none;outline:none}
-button{padding:12px 18px;background:#6a00ff;color:white;border:none;border-radius:12px;font-weight:bold}
+button{padding:12px 18px;background:#6d00ff;color:white;border:none;border-radius:12px;font-weight:bold}
 </style>
 </head>
 <body>
 <img src="logo.png" style="width:130px;border-radius:20px;margin-top:10px">
-<h1>🤖 OSHADA MEGA AI</h1>
+<h1>OSHADA MEGA AI</h1>
 <p>Yaluwek wage katha karamu! Auto Joke Mode ON 😂</p>
-<div id="chat"><div class="msg ai">Ayyo machan! Koo inne? Mokakda seen eka? 😂</div></div>
+<div id="chat"><div class="msg ai">Ayoo machan! Koo inne? Mokakda seen eka? 😎</div></div>
 <br>
 <div id="box">
 <input id="input" placeholder="Mokak hari type karapan...">
 <button onclick="send()">Send</button>
 </div>
 <script>
-let jokes=[
-"Ube brain eka WiFi wage ban, signal na welawakata 😂",
-"Oyata exam fail wenne luck eka nisa neme, talent eka nisa 😭😂",
-"Ube crush oyawa balanne CCTV wage, security nisa witharai 😂",
-"Machan oya gym yanne selfie gahanna witharai neda? 🤣",
-"Ube phone eke battery eka wage thamai ube motivation eka, ikmanata bahala yanawa 😂",
-"Oya homework karanne exam hall eke da? 😭",
-"Ube crush ta reply karanna welawa, oya exam ekata study karanna aran thibba welawata wada adui 😂",
-"Machan ube face eka dekka, phone eka auto brightness adu kara 😭😂",
-"Oya nidaganna yanne phone eka charge karanna, nathnam nida ganna da? 😅",
-"Ube wallet eka wage thamai ube brain eka, hisss... 😂"
-];
-function randomJoke(){return jokes[Math.floor(Math.random()*jokes.length)];}
-function send(){
+const API_KEY = "AQ.Ab8RN6IpORBKKCXiu3oLuC5HgU-8zgPXxNPUeOPUL8lU-6koOQ"
+async function send(){
 let inp=document.getElementById("input");
 let chat=document.getElementById("chat");
 if(!inp.value) return;
-chat.innerHTML+=`<div class="msg me">${inp.value}</div>`;
-let text=inp.value.toLowerCase();
+let text=inp.value;
+chat.innerHTML+=`<div class="msg me">${text}</div>`;
 inp.value="";
-setTimeout(()=>{
-let reply="";
-if(text.includes("hi")||text.includes("hello")||text.includes("ko")) reply="Ayyo machan! Awe neda? 😎 " + randomJoke();
-else if(text.includes("bore")) reply="Bore da? Enna joke ekak... " + randomJoke();
-else if(text.includes("joke")) reply=randomJoke() + " Thawa ekak oneda? 😂 " + randomJoke();
-else if(text.includes("sad")||text.includes("dukai")||text.includes("bad")) reply="Duk wenna epa machan ❤️ Mama innawane. " + randomJoke();
-else if(text.includes("crush")) reply="Crush seen da? Kiyapan kiyapan 😏 " + randomJoke();
-else if(text.includes("love")) reply="Love seen da? 😍 " + randomJoke();
-else reply="Hahaha 😂 " + randomJoke();
+chat.scrollTop=chat.scrollHeight;
+let typing=document.createElement("div");
+typing.className="msg ai"; typing.id="typing"; typing.innerText="OSHADA: Hithanawa...";
+chat.appendChild(typing);
+try{
+let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({contents:[{parts:[{text:"You are OSHADA MEGA AI, a funny friendly Sri Lankan friend. Reply in Sinhala mixed with English (Singlish) like a close friend, funny, short. User: "+text}]}]})
+});
+let data=await res.json();
+let reply=data.candidates[0].content.parts[0].text;
+document.getElementById("typing").remove();
 chat.innerHTML+=`<div class="msg ai">OSHADA: ${reply}</div>`;
+}catch(e){
+document.getElementById("typing").remove();
+chat.innerHTML+=`<div class="msg ai">OSHADA: Ayoo key eka waradi wage machan, key eka check karala aye try karapan 😅</div>`;
+                                 }
 chat.scrollTop=chat.scrollHeight;
-},600);
 }
-document.getElementById("input").addEventListener("keypress", function(e){ if(e.key==="Enter") send(); });
-setInterval(()=>{
-let chat=document.getElementById("chat");
-chat.innerHTML+=`<div class="msg ai">OSHADA: Oii nikan inne ai? 😂 ${randomJoke()}</div>`;
-chat.scrollTop=chat.scrollHeight;
-}, 20000);
+document.getElementById("input").addEventListener("keypress",function(e){if(e.key=="Enter") send();});
 </script>
 </body>
 </html>

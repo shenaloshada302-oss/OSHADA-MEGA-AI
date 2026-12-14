@@ -26,36 +26,33 @@ button{padding:12px 18px;background:#6d00ff;color:white;border:none;border-radiu
 <input id="input" placeholder="Mokak hari type karapan...">
 <button onclick="send()">Send</button>
 </div>
-<script>
-const API_KEY = "Ab8RN6L4xQ6rUkHj3gujX1sAJFtCTv8aXB0EjYniiA3JRBBWFQ"
-async function send(){
-let inp=document.getElementById("input");
-let chat=document.getElementById("chat");
-if(!inp.value) return;
-let text=inp.value;
-chat.innerHTML+=`<div class="msg me">${text}</div>`;
-inp.value="";
-chat.scrollTop=chat.scrollHeight;
-let typing=document.createElement("div");
-typing.className="msg ai"; typing.id="typing"; typing.innerText="OSHADA: Hithanawa...";
-chat.appendChild(typing);
-try{
-let res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({contents:[{parts:[{text:"You are OSHADA MEGA AI, a funny friendly Sri Lankan friend. Reply in Sinhala mixed with English (Singlish) like a close friend, funny, short. User: "+text}]}]})
-});
-let data=await res.json();
-let reply=data.candidates[0].content.parts[0].text;
-document.getElementById("typing").remove();
-chat.innerHTML+=`<div class="msg ai">OSHADA: ${reply}</div>`;
-}catch(e){
-document.getElementById("typing").remove();
-chat.innerHTML+=`<div class="msg ai">OSHADA: Ayoo key eka waradi wage machan, key eka check karala aye try karapan 😅</div>`;
-                                 }
-chat.scrollTop=chat.scrollHeight;
+  <script>
+async function getAIResponse(prompt) {
+  const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt));
+  return await res.text();
 }
-document.getElementById("input").addEventListener("keypress",function(e){if(e.key=="Enter") send();});
+async function send() {
+  let inp = document.getElementById("input");
+  let chat = document.getElementById("chat");
+  if(!inp.value) return;
+  let text = inp.value;
+  chat.innerHTML += '<div class="msg me">'+text+'</div>';
+  inp.value = "";
+  chat.scrollTop = chat.scrollHeight;
+  let typing = document.createElement("div");
+  typing.innerText = "OSHADA: Hithanawa...";
+  chat.appendChild(typing);
+  try {
+    let reply = await getAIResponse(text);
+    typing.remove();
+    chat.innerHTML += '<div class="msg ai">'+reply+'</div>';
+  } catch(e) {
+    typing.remove();
+    chat.innerHTML += '<div class="msg ai">Error! Aye try karanna</div>';
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+document.getElementById("input").addEventListener("keypress", function(e){ if(e.key=="Enter") send(); });
 </script>
 </body>
 </html>

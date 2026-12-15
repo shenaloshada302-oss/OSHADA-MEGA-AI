@@ -21,7 +21,7 @@ button{margin-left:8px;padding:12px 18px;border:none;border-radius:20px;backgrou
 <button onclick="send()">Send</button>
 </div>
 <script>
-const API_KEY = "AQ.Ab8RN6LHtl3RD3t4GQRMqCvhzDmpqVzsLt-6j_sxlZVoijzWDg"
+const API_KEY = "AQ.Ab8RN6JPTsk4f03A9wd7PDYuDDunyJ9ZMAH-_QUOA3cqSna8GA"
 async function send(){
   let inp = document.getElementById("inp");
   let text = inp.value;
@@ -31,7 +31,7 @@ async function send(){
   inp.value = "";
   chat.innerHTML += `<div class="msg ai" id="loading">Hithanawa...</div>`;
   try{
-    let res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + API_KEY, {
+    let res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + API_KEY, {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({contents:[{parts:[{text:text}]}]})

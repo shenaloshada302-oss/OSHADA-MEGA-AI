@@ -1,58 +1,54 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>OSHADA MEGA AI</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bada Cloud AI</title>
 <style>
-body{background:#0f0f0f;color:white;font-family:Arial;text-align:center;margin:0;padding:10px}
-h1{color:#a855f7}
-p{color:#aaa}
-#chat{width:95%;max-width:420px;margin:15px auto;background:#1a1a1a;border-radius:15px;padding:15px;height:420px;overflow-y:auto;text-align:left}
-.msg{margin:8px;padding:10px 12px;border-radius:12px;max-width:85%}
-.me{background:#6d00ff;margin-left:auto;text-align:right}
-.ai{background:#333}
-#box{width:95%;max-width:450px;margin:auto;display:flex;gap:5px}
-input{flex:1;padding:12px;border-radius:12px;border:none;outline:none}
-button{padding:12px 18px;background:#6d00ff;color:white;border:none;border-radius:12px;font-weight:bold}
+body{background:#0f0f0f;color:white;font-family:sans-serif;margin:0}
+#chat{padding:15px;padding-bottom:90px}
+.msg{padding:10px 14px;border-radius:15px;margin:8px 0;max-width:85%}
+.user{background:#7c3aed;margin-left:auto;text-align:right}
+.ai{background:#222}
+#box{position:fixed;bottom:0;left:0;right:0;display:flex;padding:10px;background:#111}
+input{flex:1;padding:12px;border-radius:20px;border:none;outline:none}
+button{margin-left:8px;padding:12px 18px;border:none;border-radius:20px;background:#7c3aed;color:white}
 </style>
 </head>
 <body>
-<img src="logo.png" style="width:130px;border-radius:20px;margin-top:10px">
-<h1>OSHADA MEGA AI</h1>
-<p>Yaluwek wage katha karamu! Auto Joke Mode ON 😂</p>
-<div id="chat"><div class="msg ai">Ayoo machan! Koo inne? Mokakda seen eka? 😎</div></div>
-<br>
+<div id="chat"></div>
 <div id="box">
-<input id="input" placeholder="Mokak hari type karapan...">
+<input id="inp" placeholder="Mokakda ahanna one?">
 <button onclick="send()">Send</button>
 </div>
-  <script>
-async function getAIResponse(prompt) {
-  const res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(prompt));
-  return await res.text();
-}
-async function send() {
-  let inp = document.getElementById("input");
-  let chat = document.getElementById("chat");
-  if(!inp.value) return;
+
+<script>
+const API_KEY = "kKm6yHdiHUiebHLzXdMBoiF0ZlPkZSZX"
+
+async function send(){
+  let inp = document.getElementById("inp");
   let text = inp.value;
-  chat.innerHTML += '<div class="msg me">'+text+'</div>';
+  if(!text) return;
+  let chat = document.getElementById("chat");
+  chat.innerHTML += `<div class="msg user">${text}</div>`;
   inp.value = "";
-  chat.scrollTop = chat.scrollHeight;
-  let typing = document.createElement("div");
-  typing.innerText = "OSHADA: Hithanawa...";
-  chat.appendChild(typing);
-  try {
-    let reply = await getAIResponse(text);
-    typing.remove();
-    chat.innerHTML += '<div class="msg ai">'+reply+'</div>';
-  } catch(e) {
-    typing.remove();
-    chat.innerHTML += '<div class="msg ai">Error! Aye try karanna</div>';
-  }
-  chat.scrollTop = chat.scrollHeight;
+  chat.innerHTML += `<div class="msg ai" id="loading">Hithanawa...</div>`;
+
+  let res = await fetch("https://text.pollinations.ai/openai", {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + API_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: "openai",
+      messages: [{role:"user", content:text}]
+    })
+  });
+  let data = await res.json();
+  document.getElementById("loading").remove();
+  chat.innerHTML += `<div class="msg ai">${data.choices[0].message.content}</div>`;
+  window.scrollTo(0, document.body.scrollHeight);
 }
-document.getElementById("input").addEventListener("keypress", function(e){ if(e.key=="Enter") send(); });
 </script>
 </body>
 </html>
